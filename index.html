@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Путь Реформации: Католицизм и Протестантизм — Интерактивная игра</title>
+    <style>
+        :root {
+            --bg-parchment: #f4efe6;
+            --card-bg: #fffdf9;
+            --text-dark: #2c241e;
+            --text-muted: #5e5248;
+            --catholic-red: #8b1e24;
+            --catholic-gold: #c99738;
+            --protestant-blue: #1e3f66;
+            --protestant-slate: #4a6b82;
+            --border-color: #d6cbb8;
+            --success: #2e6f40;
+            --error: #a62626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: var(--bg-parchment);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--catholic-red) 0%, #3a232e 50%, var(--protestant-blue) 100%);
+            color: #fffdf9;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            border-bottom: 4px solid var(--catholic-gold);
+        }
+
+        header h1 {
+            font-size: 2.1rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 1.05rem;
+            opacity: 0.92;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1.2rem;
+        }
+
+        /* Навигация по разделам */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-dark);
+            padding: 0.7rem 1.2rem;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--catholic-gold);
+            background: #faf5eb;
+        }
+
+        .tab-btn.active {
+            background: var(--text-dark);
+            color: #fffdf9;
+            border-color: var(--text-dark);
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 14px rgba(44, 36, 30, 0.08);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 1.2rem 0 0.5rem;
+            color: var(--protestant-blue);
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        /* Блоки пояснений о проекте */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-card {
+            background: #faf6ee;
+            border-left: 4px solid var(--catholic-gold);
+            padding: 1.1rem;
+            border-radius: 4px;
+        }
+
+        .info-card h4 {
+            margin-bottom: 0.4rem;
+            color: var(--catholic-red);
+        }
+
+        /* Панель счёта */
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #efe8da;
+            padding: 0.8rem 1.2rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: var(--protestant-blue);
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.3rem;
+            font-family: inherit;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #152d4a;
+        }
+
+        .btn-catholic {
+            background: var(--catholic-red);
+        }
+
+        .btn-catholic:hover {
+            background: #6b151a;
+        }
+
+        /* Модуль 1: Распределитель тезисов */
+        .sort-card {
+            background: #faf6ee;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .sort-statement {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1rem 0 1.5rem;
+            min-height: 3.5rem;
+        }
+
+        .sort-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: #e6f4ea;
+            color: var(--success);
+            border: 1px solid #b7dfc2;
+        }
+
+        .feedback.wrong {
+            display: block;
+            background: #fce8e6;
+            color: var(--error);
+            border: 1px solid #f2b8b5;
+        }
+
+        /* Модуль 2: Хронология */
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #faf6ee;
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.6rem;
+            border-radius: 5px;
+        }
+
+        .timeline-controls button {
+            padding: 0.3rem 0.6rem;
+            margin-left: 0.3rem;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        /* Модуль 3: Культурный детектив */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: #faf6ee;
+            border: 1px solid var(--border-color);
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.6rem;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            background: #f0e8d8;
+        }
+
+        /* Модуль 4: Исторические кейсы */
+        .case-box {
+            background: #f5f0e6;
+            border-left: 4px solid var(--protestant-blue);
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Путь Реформации: Католицизм и Протестантизм</h1>
+    <p>Интерактивный образовательный веб-тренажёр к индивидуальному проекту по истории (9 класс)</p>
+</header>
+
+<div class="container">
+    <div class="scoreboard">
+        <span>Общий прогресс: <span id="total-score">0</span> баллов</span>
+        <span>Статус: <span id="rank-title">Новичок XVI века</span></span>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="openTab('about', this)">О проекте и игре</button>
+        <button class="tab-btn" onclick="openTab('mod1', this)">1. Теология (Сортировка)</button>
+        <button class="tab-btn" onclick="openTab('mod2', this)">2. Хронология</button>
+        <button class="tab-btn" onclick="openTab('mod3', this)">3. Культура и быт</button>
+        <button class="tab-btn" onclick="openTab('mod4', this)">4. Исторические кейсы</button>
+    </div>
+
+    <!-- РАЗДЕЛ С ОБЪЯСНЕНИЯМИ -->
+    <div id="about" class="section active">
+        <h2>О проекте: методика и устройство игры</h2>
+        <p>Данный веб-сайт является практической частью индивидуального проекта <strong>«Исторические различия протестантизма и католицизма»</strong>. Главная цель разработки — перевести сложный богословский и культурно-исторический материал XVI–XVII веков в наглядный интерактивный формат, понятный ученикам 8–10 классов.</p>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h4>Визуальная концепция</h4>
+                <p>В дизайне использовано цветовое кодирование: <strong>багряно-золотая гамма</strong> символизирует торжественность и иерархию католической традиции, а <strong>глубокий синий цвет</strong> — строгость, рационализм и книжную культуру протестантизма. Фон стилизован под старинную бумагу.</p>
+            </div>
+            <div class="info-card">
+                <h4>4 игровых модуля</h4>
+                <p>Игра разделена на четыре этапа: сравнение догматов («Теология»), восстановление последовательности событий («Хронология»), анализ архитектуры, музыки и этики («Культура и быт») и решение ситуационных задач («Исторические кейсы»).</p>
+            </div>
+            <div class="info-card">
+                <h4>Применение на уроках</h4>
+                <p>Тренажёр можно использовать на этапе закрепления темы «Реформация в Европе» (10–15 минут урока), для самостоятельной подготовки к контрольной работе или в формате командной викторины на интерактивной доске.</p>
+            </div>
+        </div>
+
+        <h3>Как играть:</h3>
+        <p>Переключайтесь между вкладками модулей выше. За каждый правильный ответ начисляются баллы, а система мгновенно выводит историческую справку, объясняющую, почему верным является именно этот вариант. Чтобы начать прохождение, выберите первый модуль.</p>
+        <button class="btn" onclick="document.querySelectorAll('.tab-btn')[1].click()">Начать игру: Модуль 1 →</button>
+    </div>
+
+    <!-- МОДУЛЬ 1: РАСПРЕДЕЛИТЕЛЬ ТЕЗИСОВ -->
+    <div id="mod1" class="section">
+        <h2>Модуль 1. Распределитель богословских тезисов</h2>
+        <p>Определите, к какой конфессии относится приведённое ниже положение. Нажмите на соответствующую кнопку.</p>
+
+        <div class="sort-card">
+            <div>Вопрос <span id="m1-current">1</span> из <span id="m1-total">6</span></div>
+            <div class="sort-statement" id="m1-text"></div>
+            <div class="sort-actions" id="m1-buttons">
+                <button class="btn btn-catholic" onclick="checkSort('catholic')">Католицизм</button>
+                <button class="btn" onclick="checkSort('protestant')">Протестантизм</button>
+            </div>
+            <div id="m1-feedback" class="feedback"></div>
+            <div style="margin-top: 1rem;">
+                <button class="btn" id="m1-next" style="display:none;" onclick="nextSort()">Следующий тезис →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДУЛЬ 2: ХРОНОЛОГИЯ -->
+    <div id="mod2" class="section">
+        <h2>Модуль 2. Хронология эпохи Реформации</h2>
+        <p>Расположите исторические события в правильном хронологическом порядке (от самого раннего вверху к самому позднему внизу), используя стрелки.</p>
+
+        <div id="timeline-list"></div>
+        <div style="margin-top: 1rem;">
+            <button class="btn" onclick="checkTimeline()">Проверить порядок</button>
+        </div>
+        <div id="m2-feedback" class="feedback"></div>
+    </div>
+
+    <!-- МОДУЛЬ 3: КУЛЬТУРНЫЙ ДЕТЕКТИВ -->
+    <div id="mod3" class="section">
+        <h2>Модуль 3. Культурный детектив</h2>
+        <p>Проанализируйте описание храма, музыки или повседневного уклада и выберите верный вывод.</p>
+
+        <div class="sort-card" style="text-align: left;">
+            <div style="font-weight:bold; margin-bottom:0.5rem;">Ситуация <span id="m3-current">1</span> из <span id="m3-total">4</span></div>
+            <p id="m3-question" style="font-size: 1.1rem; font-weight: bold;"></p>
+            <div id="m3-options"></div>
+            <div id="m3-feedback" class="feedback"></div>
+            <div style="margin-top: 1rem;">
+                <button class="btn" id="m3-next" style="display:none;" onclick="nextCulture()">Следующий вопрос →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДУЛЬ 4: ИСТОРИЧЕСКИЕ КЕЙСЫ -->
+    <div id="mod4" class="section">
+        <h2>Модуль 4. Исторические кейсы (Ситуационные задачи)</h2>
+        <p>Погрузитесь в контекст XVI–XVII веков и выберите решение, соответствующее историческим реалиям той эпохи.</p>
+
+        <div class="sort-card" style="text-align: left;">
+            <div style="font-weight:bold; margin-bottom:0.5rem;">Кейс <span id="m4-current">1</span> из <span id="m4-total">3</span></div>
+            <div class="case-box" id="m4-scenario"></div>
+            <div id="m4-options"></div>
+            <div id="m4-feedback" class="feedback"></div>
+            <div style="margin-top: 1rem;">
+                <button class="btn" id="m4-next" style="display:none;" onclick="nextCase()">Следующий кейс →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Индивидуальный проект по истории (9 класс) • Тема: «Исторические различия протестантизма и католицизма»
+</footer>
+
+<script>
+    let score = 0;
+
+    function addScore(points) {
+        score += points;
+        document.getElementById('total-score').textContent = score;
+        const rankEl = document.getElementById('rank-title');
+        if (score >= 120) rankEl.textContent = 'Знаток эпохи Реформации';
+        else if (score >= 60) rankEl.textContent = 'Исследователь истории';
+        else rankEl.textContent = 'Ученик XVI века';
+    }
+
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // --- ДАННЫЕ МОДУЛЯ 1 ---
+    const sortData = [
+        {
+            text: "Единственным источником вероучения является Священное Писание (принцип Sola Scriptura).",
+            answer: "protestant",
+            explain: "Верно! Принцип Sola Scriptura («только Писание») стал фундаментом Реформации: протестанты отказались от Священного Предания как равного Библии источника."
+        },
+        {
+            text: "Церковь признаёт семь таинств, включая священство, миропомазание и елеосвящение.",
+            answer: "catholic",
+            explain: "Верно! Католическая церковь сохранила семь таинств, тогда как протестанты оставили только два — крещение и причастие."
+        },
+        {
+            text: "Спасение души даруется человеку исключительно по вере и милости Божьей, а не за покупку индульгенций.",
+            answer: "protestant",
+            explain: "Верно! Принципы Sola Fide («только верой») и Sola Gratia («только благодатью») сформулировал Мартин Лютер."
+        },
+        {
+            text: "Главой земной Церкви является Папа Римский, обладающий высшей учительной властью.",
+            answer: "catholic",
+            explain: "Верно! Папский примат — ключевая черта католической иерархии. Протестанты отвергли власть Папы."
+        },
+        {
+            text: "Почитание Девы Марии и святых как небесных заступников занимает важное место в молитвенной практике.",
+            answer: "catholic",
+            explain: "Верно! В католицизме развито почитание святых и их мощей, тогда как протестанты считают единственным посредником Христа."
+        },
+        {
+            text: "Духовенство не даёт обета безбрачия (целибата) и может создавать семью.",
+            answer: "protestant",
+            explain: "Верно! Протестантизм отменил монашество и обязательный целибат священников, провозгласив брак естественным призванием христианина."
+        }
+    ];
+    let m1Idx = 0;
+
+    function renderSort() {
+        document.getElementById('m1-current').textContent = m1Idx + 1;
+        document.getElementById('m1-total').textContent = sortData.length;
+        document.getElementById('m1-text').textContent = sortData[m1Idx].text;
+        document.getElementById('m1-feedback').className = 'feedback';
+        document.getElementById('m1-next').style.display = 'none';
+        document.getElementById('m1-buttons').style.display = 'flex';
+    }
+
+    function checkSort(choice) {
+        const item = sortData[m1Idx];
+        const fb = document.getElementById('m1-feedback');
+        document.getElementById('m1-buttons').style.display = 'none';
+        if (choice === item.answer) {
+            fb.className = 'feedback correct';
+            fb.textContent = item.explain;
+            addScore(10);
+        } else {
+            fb.className = 'feedback wrong';
+            fb.textContent = "Ошибка. " + item.explain;
+        }
+        if (m1Idx < sortData.length - 1) {
+            document.getElementById('m1-next').style.display = 'inline-block';
+        } else {
+            fb.textContent += " Вы завершили Модуль 1!";
+        }
+    }
+
+    function nextSort() {
+        m1Idx++;
+        renderSort();
+    }
+
+    // --- ДАННЫЕ МОДУЛЯ 2 ---
+    let timelineItems = [
+        { year: 1555, title: "Заключение Аугсбургского религиозного мира («Чья власть, того и вера»)" },
+        { year: 1517, title: "Выступление Мартина Лютера с «95 тезисами» в Виттенберге" },
+        { year: 1648, title: "Подписание Вестфальского мира, завершившего Тридцатилетнюю войну" },
+        { year: 1545, title: "Начало работы Тридентского собора (Контрреформация)" },
+        { year: 1536, title: "Издание «Наставления в христианской вере» Жана Кальвина" }
+    ];
+
+    function renderTimeline() {
+        const container = document.getElementById('timeline-list');
+        container.innerHTML = '';
+        timelineItems.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'timeline-item';
+            div.innerHTML = `
+                <span><strong>${index + 1}.</strong> ${item.title}</span>
+                <div class="timeline-controls">
+                    <button onclick="moveTimeline(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
+                    <button onclick="moveTimeline(${index}, 1)" ${index === timelineItems.length - 1 ? 'disabled' : ''}>▼</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function moveTimeline(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= timelineItems.length) return;
+        const temp = timelineItems[idx];
+        timelineItems[idx] = timelineItems[target];
+        timelineItems[target] = temp;
+        renderTimeline();
+    }
+
+    function checkTimeline() {
+        const fb = document.getElementById('m2-feedback');
+        let isCorrect = true;
+        for (let i = 0; i < timelineItems.length - 1; i++) {
+            if (timelineItems[i].year > timelineItems[i + 1].year) {
+                isCorrect = false;
+                break;
+            }
+        }
+        if (isCorrect) {
+            fb.className = 'feedback correct';
+            fb.textContent = "Отлично! Верная хронология: 1517 (Лютер) → 1536 (Кальвин) → 1545 (Тридентский собор) → 1555 (Аугсбургский мир) → 1648 (Вестфальский мир). (+25 баллов)";
+            addScore(25);
+        } else {
+            fb.className = 'feedback wrong';
+            fb.textContent = "Пока не совсем точно. Подсказка: всё началось с тезисов Лютера в 1517 году, а завершилось Вестфальским миром в 1648 году.";
+        }
+    }
+
+    // --- ДАННЫЕ МОДУЛЯ 3 ---
+    const cultureData = [
+        {
+            q: "Вы вошли в европейский храм XVII века: белые стены без фресок и статуй, отсутствие позолоты, в центре зала — деревянная кафедра для проповедника и скамьи для прихожан. Какой это храм?",
+            options: [
+                "Католический собор эпохи барокко",
+                "Кальвинистский (реформатский) протестантский храм",
+                "Православный крестово-купольный храм"
+            ],
+            correct: 1,
+            explain: "Верно! Протестанты отказались от пышного убранства, чтобы ничто не отвлекало верующего от слушания Слова Божьего."
+        },
+        {
+            q: "Почему в протестантских странах Северной Европы уровень грамотности населения в XVI–XVII веках рос быстрее, чем на католическом Юге?",
+            options: [
+                "Каждый протестант должен был уметь самостоятельно читать Библию на родном языке",
+                "В католических странах полностью запретили книгопечатание",
+                "В протестантских городах отменили все ремёсла"
+            ],
+            correct: 0,
+            explain: "Верно! Перевод Библии на национальные языки и требование личного чтения Писания стимулировали открытие народных школ."
+        },
+        {
+            q: "Какая особенность характерна для протестантской богослужебной музыки (например, лютеранского хорала)?",
+            options: [
+                "Пение исключительно на латыни профессиональным хором без участия прихожан",
+                "Совместное пение всей общиной понятных гимнов на родном языке",
+                "Полный запрет на любое пение в церкви"
+            ],
+            correct: 1,
+            explain: "Верно! Лютер ввёл общинное пение хоралов на немецком языке, чтобы каждый верующий активно участвовал в службе."
+        },
+        {
+            q: "Как социолог Макс Вебер охарактеризовал влияние протестантской этики на повседневную жизнь?",
+            options: [
+                "Осуждение любого богатства и призыв уходить в монастыри",
+                "Отношение к честному труду, бережливости и дисциплине как к религиозному призванию",
+                "Отказ от планирования времени и семейной ответственности"
+            ],
+            correct: 1,
+            explain: "Верно! В протестантской культуре добросовестный профессиональный труд стал рассматриваться как служение Богу в миру."
+        }
+    ];
+    let m3Idx = 0;
+
+    function renderCulture() {
+        const item = cultureData[m3Idx];
+        document.getElementById('m3-current').textContent = m3Idx + 1;
+        document.getElementById('m3-total').textContent = cultureData.length;
+        document.getElementById('m3-question').textContent = item.q;
+        document.getElementById('m3-feedback').className = 'feedback';
+        document.getElementById('m3-next').style.display = 'none';
+
+        const opts = document.getElementById('m3-options');
+        opts.innerHTML = '';
+        item.options.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.textContent = optText;
+            btn.onclick = () => checkCulture(i);
+            opts.appendChild(btn);
+        });
+    }
+
+    function checkCulture(idx) {
+        const item = cultureData[m3Idx];
+        const fb = document.getElementById('m3-feedback');
+        document.querySelectorAll('#m3-options button').forEach(b => b.disabled = true);
+        if (idx === item.correct) {
+            fb.className = 'feedback correct';
+            fb.textContent = item.explain + " (+15 баллов)";
+            addScore(15);
+        } else {
+            fb.className = 'feedback wrong';
+            fb.textContent = "Неверно. " + item.explain;
+        }
+        if (m3Idx < cultureData.length - 1) {
+            document.getElementById('m3-next').style.display = 'inline-block';
+        }
+    }
+
+    function nextCulture() {
+        m3Idx++;
+        renderCulture();
+    }
+
+    // --- ДАННЫЕ МОДУЛЯ 4 ---
+    const caseData = [
+        {
+            scenario: "1555 год, Священная Римская империя. Немецкий князь принял лютеранство, но часть его подданных хочет остаться католиками. Какое правило установил Аугсбургский религиозный мир для решения таких споров?",
+            options: [
+                "Принцип «Чья власть, того и вера»: религию княжества определяет правитель, а несогласные подданные могут эмигрировать",
+                "Все жители империи обязаны перейти в кальвинизм",
+                "Каждый город проводит ежегодное голосование о смене религии"
+            ],
+            correct: 0,
+            explain: "Верно! Принцип Cuius regio, eius religio («Чья власть, того и вера») закрепил конфессиональное разделение германских земель."
+        },
+        {
+            scenario: "1522 год, замок Вартбург. Мартин Лютер завершает перевод Нового Завета на немецкий язык. Какое главное культурное последствие имело это событие?",
+            options: [
+                "Немецкий язык вышел из употребления в пользу латыни",
+                "Перевод заложил основы единого литературного немецкого языка и сделал текст Библии доступным миллионам людей",
+                "Книга была написана от руки в единственном экземпляре для императора"
+            ],
+            correct: 1,
+            explain: "Верно! Благодаря печатному станку Гутенберга Библия Лютера стала бестселлером и объединила немецкие диалекты в литературную норму."
+        },
+        {
+            scenario: "Середина XVI века, Рим. В ответ на успехи Реформации Католическая церковь созывает Тридентский собор (1545–1563). Какое решение принял собор?",
+            options: [
+                "Признал правоту Лютера и отменил власть Папы Римского",
+                "Запретил продажу индульгенций за деньги, укрепил дисциплину духовенства, но сохранил все основные католические догматы и таинства",
+                "Объединил католиков и протестантов в единую церковь"
+            ],
+            correct: 1,
+            explain: "Верно! Контрреформация устранила наиболее острые злоупотребления (торговлю индульгенциями), но чётко отделила католическое учение от протестантского."
+        }
+    ];
+    let m4Idx = 0;
+
+    function renderCase() {
+        const item = caseData[m4Idx];
+        document.getElementById('m4-current').textContent = m4Idx + 1;
+        document.getElementById('m4-total').textContent = caseData.length;
+        document.getElementById('m4-scenario').textContent = item.scenario;
+        document.getElementById('m4-feedback').className = 'feedback';
+        document.getElementById('m4-next').style.display = 'none';
+
+        const opts = document.getElementById('m4-options');
+        opts.innerHTML = '';
+        item.options.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.textContent = optText;
+            btn.onclick = () => checkCase(i);
+            opts.appendChild(btn);
+        });
+    }
+
+    function checkCase(idx) {
+        const item = caseData[m4Idx];
+        const fb = document.getElementById('m4-feedback');
+        document.querySelectorAll('#m4-options button').forEach(b => b.disabled = true);
+        if (idx === item.correct) {
+            fb.className = 'feedback correct';
+            fb.textContent = item.explain + " (+15 баллов)";
+            addScore(15);
+        } else {
+            fb.className = 'feedback wrong';
+            fb.textContent = "Неверно. " + item.explain;
+        }
+        if (m4Idx < caseData.length - 1) {
+            document.getElementById('m4-next').style.display = 'inline-block';
+        }
+    }
+
+    function nextCase() {
+        m4Idx++;
+        renderCase();
+    }
+
+    // Инициализация всех модулей при загрузке
+    renderSort();
+    renderTimeline();
+    renderCulture();
+    renderCase();
+</script>
+
+</body>
+</html>
